@@ -2,6 +2,18 @@
 
 Un productor publica JSON en `events.v1`. Un consumidor Python en OCI Container Instances lee cada evento e invoca una función que archiva los bytes originales en un bucket privado con versionado. Este ejemplo usa facturas sintéticas y permite seguir un evento desde la partición de Kafka hasta la versión del objeto.
 
+```mermaid
+flowchart LR
+    P[Productor Python] -->|Id + JSON| K[Kafka en OCI]
+    K -->|events.v1| C[Container Instance]
+    V[Vault] -->|SCRAM| C
+    C -->|Invocación síncrona| F[OCI Functions]
+    F -->|PutObject| B[Object Storage]
+    F --> L[OCI Logging]
+    F -. SHA-256 .-> C
+    C -. Commit .-> K
+```
+
 ![Flujo del evento en Bogotá desde la VM productora hasta Object Storage mediante Kafka, Container Instances y OCI Functions](docs/arquitectura.jpg)
 
 **[Guía de despliegue](docs/despliegue.md)** · [Terraform](terraform/) · [Consumidor](consumer/consumer.py) · [Función](function/func.py) · [Evento sintético](test/evento.json)
