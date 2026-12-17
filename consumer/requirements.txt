@@ -1,0 +1,2 @@
+oci==2.178.0
+confluent-kafka==2.11.1

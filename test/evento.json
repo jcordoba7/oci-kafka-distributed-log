@@ -1,0 +1,8 @@
+{
+  "Id": "evt-0001",
+  "DocumentTitle": "Factura de ejemplo",
+  "EventType": "document.created",
+  "Source": "demo",
+  "Amount": 125.50,
+  "Currency": "USD"
+}

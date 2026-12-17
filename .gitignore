@@ -1,0 +1,16 @@
+**/.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+*.pem
+*.key
+*.zip
+.env*
+.oci/
+.venv/
+__pycache__/
+*.pyc
+crash*.log
+credentials*
+secrets*
+.DS_Store

@@ -1,0 +1,146 @@
+{
+  "title": "OCI | Kafka Distributed Log",
+  "description": "Eventos JSON desde Kafka hasta Object Storage",
+  "schemaVersion": "1.1.0",
+  "version": "1.0.0",
+  "variableGroups": [
+    {
+      "label": "Object Storage",
+      "variables": [
+        "bucket_name"
+      ]
+    },
+    {
+      "label": "Destino",
+      "variables": [
+        "compartment_ocid",
+        "region"
+      ]
+    },
+    {
+      "label": "Productor",
+      "variables": [
+        "vm_ocpus",
+        "vm_ram_gb",
+        "vm_disk_gb",
+        "ssh_public_key"
+      ]
+    },
+    {
+      "label": "Kafka",
+      "variables": [
+        "brokers",
+        "broker_ocpus",
+        "broker_disk_gb"
+      ]
+    },
+    {
+      "label": "Container Instance",
+      "variables": [
+        "ci_ocpus",
+        "ci_ram_gb",
+        "ocir_host",
+        "consumer_secret_id"
+      ]
+    }
+  ],
+  "variables": {
+    "bucket_name": {
+      "title": "Bucket de documentos",
+      "description": "Bucket privado versionado que se creará en el namespace.",
+      "type": "string",
+      "required": true,
+      "default": "eventlog-archive"
+    },
+    "compartment_ocid": {
+      "title": "Compartimento",
+      "type": "oci:identity:compartment:id",
+      "required": true
+    },
+    "region": {
+      "title": "Región",
+      "type": "oci:identity:region:name",
+      "required": true,
+      "default": "sa-bogota-1"
+    },
+    "vm_ocpus": {
+      "title": "OCPU de la VM",
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "minimum": 1,
+      "maximum": 94
+    },
+    "vm_ram_gb": {
+      "title": "RAM de la VM (GB)",
+      "type": "integer",
+      "required": true,
+      "default": 4,
+      "minimum": 1,
+      "maximum": 1049
+    },
+    "vm_disk_gb": {
+      "title": "Volumen de arranque (GB)",
+      "type": "integer",
+      "required": true,
+      "default": 50,
+      "minimum": 50,
+      "maximum": 32768
+    },
+    "ssh_public_key": {
+      "title": "Clave pública SSH",
+      "type": "string",
+      "required": true
+    },
+    "brokers": {
+      "title": "Brokers (desde 3 se usa producción)",
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "minimum": 1,
+      "maximum": 30
+    },
+    "broker_ocpus": {
+      "title": "OCPU por broker",
+      "type": "integer",
+      "required": true,
+      "default": 2,
+      "minimum": 1,
+      "maximum": 32
+    },
+    "broker_disk_gb": {
+      "title": "Almacenamiento por broker (GB)",
+      "type": "integer",
+      "required": true,
+      "default": 50,
+      "minimum": 50,
+      "maximum": 16000
+    },
+    "ci_ocpus": {
+      "title": "OCPU del consumidor",
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "minimum": 1,
+      "maximum": 8
+    },
+    "ci_ram_gb": {
+      "title": "RAM del consumidor (GB)",
+      "type": "integer",
+      "required": true,
+      "default": 4,
+      "minimum": 1,
+      "maximum": 128
+    },
+    "consumer_secret_id": {
+      "title": "OCID del secreto de consumo en Vault",
+      "type": "string",
+      "required": true
+    },
+    "ocir_host": {
+      "title": "Host de OCIR",
+      "type": "string",
+      "required": true
+    }
+  }
+}
