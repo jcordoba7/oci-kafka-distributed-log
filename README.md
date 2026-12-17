@@ -2,8 +2,6 @@
 
 Un productor publica JSON en `events.v1`. Un consumidor Python en OCI Container Instances lee cada evento e invoca una función que archiva los bytes originales en un bucket privado con versionado. Este ejemplo usa facturas sintéticas y permite seguir un evento desde la partición de Kafka hasta la versión del objeto.
 
-**[Descargar Terraform para OCI Resource Manager (ZIP)](https://github.com/jcordoba7/oci-kafka-distributed-log/raw/refs/heads/main/docs/terraform.zip)**
-
 ```mermaid
 flowchart LR
     P[Productor Python] -->|Id + JSON| K[Kafka en OCI]
@@ -19,6 +17,8 @@ flowchart LR
 ![Flujo del evento en Bogotá desde la VM productora hasta Object Storage mediante Kafka, Container Instances y OCI Functions](docs/arquitectura.jpg)
 
 **[Guía de despliegue](docs/despliegue.md)** · [Terraform](terraform/) · [Consumidor](consumer/consumer.py) · [Función](function/func.py) · [Evento sintético](test/evento.json)
+
+**[Descargar Terraform para OCI Resource Manager (ZIP)](https://github.com/jcordoba7/oci-kafka-distributed-log/raw/refs/heads/main/docs/terraform.zip)**
 
 ## Qué demuestra
 
