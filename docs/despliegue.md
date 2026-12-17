@@ -36,6 +36,8 @@ podman logout "$OCIR_HOST"
 
 ## 3. Resource Manager
 
+[Descarga el ZIP de Terraform](https://github.com/jcordoba7/oci-kafka-distributed-log/raw/refs/heads/main/docs/terraform.zip) y súbelo a OCI Resource Manager al crear el stack. Si modificas la configuración, genera un nuevo ZIP.
+
 Empaqueta el contenido de `terraform/` con los archivos en la raíz del ZIP. También puedes conectar el repositorio y seleccionar `terraform` como directorio de trabajo.
 
 ```bash
