@@ -117,3 +117,25 @@ variable "ocir_host" {
   type        = string
   description = "Host regional de OCIR sin protocolo ni ruta"
 }
+
+variable "resource_prefix" {
+  type        = string
+  description = "Prefijo común de los recursos del stack"
+  default     = "eventlog"
+  nullable    = false
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9]{0,11}$", var.resource_prefix))
+    error_message = "Usa de 1 a 12 letras minúsculas o números, empezando por una letra."
+  }
+}
+
+variable "resource_suffix" {
+  type        = string
+  description = "Sufijo de organización. Vacío conserva los nombres sin sufijo."
+  default     = "org"
+  nullable    = false
+  validation {
+    condition     = can(regex("^[a-z0-9]{0,12}$", var.resource_suffix))
+    error_message = "Usa hasta 12 letras minúsculas o números, sin guiones."
+  }
+}

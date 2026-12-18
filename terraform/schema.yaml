@@ -2,8 +2,15 @@
   "title": "OCI | Kafka Distributed Log",
   "description": "Eventos JSON desde Kafka hasta Object Storage",
   "schemaVersion": "1.1.0",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "variableGroups": [
+    {
+      "label": "Nombres de recursos",
+      "variables": [
+        "resource_prefix",
+        "resource_suffix"
+      ]
+    },
     {
       "label": "Object Storage",
       "variables": [
@@ -47,11 +54,10 @@
   ],
   "variables": {
     "bucket_name": {
-      "title": "Bucket de documentos",
-      "description": "Bucket privado versionado que se creará en el namespace.",
+      "title": "Nombre exacto del bucket (opcional)",
+      "description": "Vacío usa el patrón prefijo-archive-sufijo. Un nombre explícito tiene prioridad.",
       "type": "string",
-      "required": true,
-      "default": "eventlog-archive"
+      "required": false
     },
     "compartment_ocid": {
       "title": "Compartimento",
@@ -150,6 +156,22 @@
       "default": 3,
       "minimum": 1,
       "maximum": 3
+    },
+    "resource_prefix": {
+      "type": "string",
+      "title": "Prefijo del proyecto",
+      "description": "De 1 a 12 letras minúsculas o números. Comienza por una letra.",
+      "default": "eventlog",
+      "required": true,
+      "pattern": "^[a-z][a-z0-9]{0,11}$"
+    },
+    "resource_suffix": {
+      "type": "string",
+      "title": "Sufijo de la organización",
+      "description": "Ejemplo: org genera eventlog-producer-org. Usa hasta 12 letras minúsculas o números.",
+      "default": "org",
+      "required": false,
+      "pattern": "^[a-z0-9]{0,12}$"
     }
   }
 }

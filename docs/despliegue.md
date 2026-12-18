@@ -1,6 +1,6 @@
 # Despliegue y verificación
 
-Usa un compartimento dedicado. Los nombres IAM son fijos. Elige una región con Kafka 4.0, Functions, Container Instances y los shapes de la plantilla. Los comandos de ejemplo usan Bash y Podman para Linux amd64.
+Usa un compartimento dedicado. El grupo dinámico externo se llama `eventlog-ci`. Elige una región con Kafka 4.0, Functions, Container Instances y los shapes de la plantilla. Los comandos de ejemplo usan Bash y Podman para Linux amd64.
 
 ## 1. Recursos previos
 
@@ -44,9 +44,28 @@ Empaqueta el contenido de `terraform/` con los archivos en la raíz del ZIP. Tam
 (cd terraform && zip ../stack.zip *.tf schema.yaml)
 ```
 
-Configura `compartment_ocid`, `region`, `ocir_host`, `consumer_secret_id`, `ssh_public_key` y un `bucket_name` disponible. El formulario permite dimensionar VM, brokers y cada consumidor. Ejecuta Plan, revisa los recursos y aplica el plan en un entorno nuevo.
+Configura `compartment_ocid`, `region`, `ocir_host`, `consumer_secret_id` y `ssh_public_key`. El formulario permite dimensionar VM, brokers y cada consumidor. Ejecuta Plan, revisa los recursos y aplica el plan en un entorno nuevo.
 
 Terraform aprovisiona VCN, cuatro subredes, gateways, VM, clúster Kafka, instancias consumidoras, aplicación y función, Logging, bucket versionado y políticas para la integración. Los permisos de la función se limitan a escribir bajo `facturas/`. El consumidor usa Resource Principal para leer su secreto e invocar la función. Las políticas vinculadas al OCID pueden tardar en propagarse. El consumidor reintentará hasta completar el siguiente paso.
+
+### Nombres de recursos
+
+En **Nombres de recursos**, elige `resource_prefix` (proyecto) y `resource_suffix` (organización). El stack agrega los guiones automáticamente. Usa letras minúsculas y números, hasta 12 caracteres por campo. Empieza el prefijo por una letra.
+
+| Recurso | Valores iniciales | Prefijo `docs` y sufijo `acme` |
+|---|---|---|
+| VCN | `eventlog-org` | `docs-acme` |
+| VM | `eventlog-producer-org` | `docs-producer-acme` |
+| Kafka | `eventlog-kafka-demo-org` | `docs-kafka-demo-acme` |
+| Segunda instancia | `eventlog-consumer-2-org` | `docs-consumer-2-acme` |
+| Función | `eventlog-verify-event-org` | `docs-verify-event-acme` |
+| Bucket | `eventlog-archive-org` | `docs-archive-acme` |
+
+Deja `bucket_name` vacío para generar el nombre o indica un nombre exacto disponible. El output `bucket_name`, la función y la política de escritura usan el mismo valor efectivo.
+
+Los campos afectan los nombres de recursos creados por Terraform. Las etiquetas DNS, los repositorios OCIR, el grupo dinámico externo, el tópico, el grupo de consumo y los usuarios Kafka conservan sus identificadores para mantener la compatibilidad con los scripts.
+
+**Stacks anteriores a 1.2.0.** Para conservar los nombres existentes, usa `resource_prefix = "eventlog"`, pasa explícitamente `resource_suffix = ""` y conserva el nombre actual del bucket. Si el formulario omite campos vacíos, comprueba las variables efectivas antes de aplicar. Cambiar nombres puede reemplazar recursos. Detén el despliegue si el Plan propone reemplazos inesperados, especialmente del bucket.
 
 ### Tamaño del grupo y actualización
 
@@ -87,7 +106,7 @@ Revisa el último registro `assigned` de cada contenedor una vez estabilizado el
 
 1. Anota partición, offset y SHA-256 que devuelve el productor.
 2. En los logs del contenedor busca la misma clave, `function_verified` y el siguiente offset confirmado.
-3. Busca `object_stored` en el log `eventlog-invocations`. La indexación puede tardar unos minutos.
+3. Busca `object_stored` en el log `eventlog-invocations-org` (ajusta el prefijo y el sufijo según tu despliegue). La indexación puede tardar unos minutos.
 4. Descarga el objeto en un directorio de pruebas y compara los bytes.
 
 ```bash

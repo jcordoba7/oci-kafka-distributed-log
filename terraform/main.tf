@@ -21,14 +21,15 @@ data "oci_identity_availability_domains" "ads" {
 }
 
 locals {
-  prefix = "eventlog"
+  prefix = var.resource_prefix
+  suffix = var.resource_suffix == "" ? "" : "-${var.resource_suffix}"
   ad     = data.oci_identity_availability_domains.ads.availability_domains[0].name
   nets   = { producer = 1, kafka = 2, consumer = 3, functions = 4 }
 }
 
 resource "oci_core_vcn" "demo" {
   compartment_id = var.compartment_ocid
-  display_name   = local.prefix
+  display_name   = "${local.prefix}${local.suffix}"
   cidr_blocks    = ["10.0.0.0/16"]
   dns_label      = "eventlog"
 }
@@ -36,20 +37,20 @@ resource "oci_core_vcn" "demo" {
 resource "oci_core_internet_gateway" "igw" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.demo.id
-  display_name   = "eventlog-igw"
+  display_name   = "${local.prefix}-igw${local.suffix}"
 }
 
 resource "oci_core_nat_gateway" "nat" {
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.demo.id
-  display_name   = "eventlog-nat"
+  display_name   = "${local.prefix}-nat${local.suffix}"
 }
 
 resource "oci_core_route_table" "routes" {
   for_each       = { producer = oci_core_internet_gateway.igw.id, consumer = oci_core_nat_gateway.nat.id }
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.demo.id
-  display_name   = "eventlog-rt-${each.key}"
+  display_name   = "${local.prefix}-rt-${each.key}${local.suffix}"
   route_rules {
     destination       = "0.0.0.0/0"
     destination_type  = "CIDR_BLOCK"
@@ -61,7 +62,7 @@ resource "oci_core_security_list" "rules" {
   for_each       = local.nets
   compartment_id = var.compartment_ocid
   vcn_id         = oci_core_vcn.demo.id
-  display_name   = "eventlog-sl-${each.key}"
+  display_name   = "${local.prefix}-sl-${each.key}${local.suffix}"
 
   dynamic "egress_security_rules" {
     for_each = each.key == "functions" ? [] : [1]
@@ -99,7 +100,7 @@ resource "oci_core_subnet" "net" {
   for_each                   = local.nets
   compartment_id             = var.compartment_ocid
   vcn_id                     = oci_core_vcn.demo.id
-  display_name               = "eventlog-sn-${each.key}"
+  display_name               = "${local.prefix}-sn-${each.key}${local.suffix}"
   dns_label                  = each.key
   cidr_block                 = cidrsubnet("10.0.0.0/16", 8, each.value)
   prohibit_public_ip_on_vnic = each.key != "producer"
@@ -119,7 +120,7 @@ data "oci_core_images" "ol" {
 resource "oci_core_instance" "producer" {
   compartment_id      = var.compartment_ocid
   availability_domain = local.ad
-  display_name        = "eventlog-producer"
+  display_name        = "${local.prefix}-producer${local.suffix}"
   shape               = "VM.Standard.E5.Flex"
   shape_config {
     ocpus         = var.vm_ocpus
@@ -146,7 +147,7 @@ resource "oci_core_instance" "producer" {
 
 resource "oci_managed_kafka_kafka_cluster_config" "demo" {
   compartment_id = var.compartment_ocid
-  display_name   = "eventlog-config"
+  display_name   = "${local.prefix}-config${local.suffix}"
   latest_config {
     properties = {
       "log.retention.hours" = "24"
@@ -157,7 +158,7 @@ resource "oci_managed_kafka_kafka_cluster_config" "demo" {
 
 resource "oci_identity_policy" "kafka_network" {
   compartment_id = var.compartment_ocid
-  name           = "eventlog-kafka-network"
+  name           = "${local.prefix}-kafka-network${local.suffix}"
   description    = "Allow OCI Managed Kafka to attach private endpoints in the demo compartment"
   statements = [
     for resource_type in ["subnets", "vnics", "network-security-groups"] :
@@ -183,7 +184,7 @@ resource "oci_managed_kafka_kafka_cluster" "demo" {
   }
 
   compartment_id         = var.compartment_ocid
-  display_name           = "eventlog-kafka-demo"
+  display_name           = "${local.prefix}-kafka-demo${local.suffix}"
   cluster_config_id      = oci_managed_kafka_kafka_cluster_config.demo.id
   cluster_config_version = oci_managed_kafka_kafka_cluster_config.demo.latest_config[0].version_number
   cluster_type           = var.brokers >= 3 ? "PRODUCTION" : "DEVELOPMENT"
@@ -209,7 +210,7 @@ resource "oci_container_instances_container_instance" "consumer" {
   count                    = var.consumer_count
   compartment_id           = var.compartment_ocid
   availability_domain      = local.ad
-  display_name             = count.index == 0 ? "eventlog-consumer" : "eventlog-consumer-${count.index + 1}"
+  display_name             = count.index == 0 ? "${local.prefix}-consumer${local.suffix}" : "${local.prefix}-consumer-${count.index + 1}${local.suffix}"
   shape                    = "CI.Standard.E4.Flex"
   container_restart_policy = "ALWAYS"
   shape_config {
@@ -221,7 +222,7 @@ resource "oci_container_instances_container_instance" "consumer" {
     is_public_ip_assigned = false
   }
   containers {
-    display_name = "consumer"
+    display_name = "consumer${local.suffix}"
     image_url    = "${var.ocir_host}/${data.oci_objectstorage_namespace.demo.namespace}/eventlog/consumer:1.1.0"
     environment_variables = {
       DEPLOY_REGION      = var.region

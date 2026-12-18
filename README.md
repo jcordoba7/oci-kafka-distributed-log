@@ -29,6 +29,10 @@ flowchart LR
 
 **[Guía de despliegue](docs/despliegue.md)** · [Terraform](terraform/) · [Consumidor](consumer/consumer.py) · [Función](function/func.py) · [Evento sintético](test/evento.json)
 
+## Nombres en Resource Manager
+
+Al cargar el ZIP, abre **Nombres de recursos**. El prefijo `eventlog` y el sufijo `org` generan nombres como `eventlog-producer-org`, `eventlog-consumer-2-org` y `eventlog-archive-org`. Puedes cambiar ambos campos antes del Plan. Para actualizar un stack anterior, revisa primero la [guía de nombres y migración](docs/despliegue.md#nombres-de-recursos).
+
 ## Procesamiento en paralelo
 
 La asignación del diagrama es un ejemplo. Kafka distribuye P0, P1 y P2 entre los miembros activos del grupo y puede reasignarlas si alguno se detiene. Cada consumidor espera la respuesta de la función y verifica el comprobante antes de confirmar el offset de un evento válido.
