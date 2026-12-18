@@ -23,7 +23,7 @@ flowchart LR
     G -. Commit .-> K
 ```
 
-**[Descargar Terraform para OCI Resource Manager (ZIP)](https://github.com/jcordoba7/oci-kafka-distributed-log/raw/refs/heads/main/docs/terraform.zip)**
+**[Descargar Terraform para OCI Resource Manager (ZIP)](https://raw.githubusercontent.com/jcordoba7/oci-kafka-distributed-log/main/docs/terraform.zip?v=1.2.0)**
 
 ![Flujo del evento en Bogotá desde la VM productora hasta Object Storage mediante Kafka, Container Instances y OCI Functions](docs/arquitectura.jpg)
 
