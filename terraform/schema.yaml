@@ -2,7 +2,7 @@
   "title": "OCI | Kafka Distributed Log",
   "description": "Eventos JSON desde Kafka hasta Object Storage",
   "schemaVersion": "1.1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "variableGroups": [
     {
       "label": "Object Storage",
@@ -35,8 +35,9 @@
       ]
     },
     {
-      "label": "Container Instance",
+      "label": "Container Instances",
       "variables": [
+        "consumer_count",
         "ci_ocpus",
         "ci_ram_gb",
         "ocir_host",
@@ -117,7 +118,7 @@
       "maximum": 16000
     },
     "ci_ocpus": {
-      "title": "OCPU del consumidor",
+      "title": "OCPU por instancia",
       "type": "integer",
       "required": true,
       "default": 1,
@@ -125,10 +126,10 @@
       "maximum": 8
     },
     "ci_ram_gb": {
-      "title": "RAM del consumidor (GB)",
+      "title": "RAM por instancia (GB)",
       "type": "integer",
       "required": true,
-      "default": 4,
+      "default": 8,
       "minimum": 1,
       "maximum": 128
     },
@@ -141,6 +142,14 @@
       "title": "Host de OCIR",
       "type": "string",
       "required": true
+    },
+    "consumer_count": {
+      "title": "Número de consumidores",
+      "type": "integer",
+      "required": true,
+      "default": 3,
+      "minimum": 1,
+      "maximum": 3
     }
   }
 }

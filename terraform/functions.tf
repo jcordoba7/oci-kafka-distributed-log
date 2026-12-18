@@ -51,10 +51,10 @@ resource "oci_identity_policy" "consumer_access" {
   compartment_id = var.compartment_ocid
   name           = "eventlog-ci-function-access"
   description    = "Consumer instance can invoke the verifier and read its Kafka credentials"
-  statements = [
-    "Allow dynamic-group eventlog-ci to use fn-invocation in compartment id ${var.compartment_ocid} where all {request.principal.id = '${oci_container_instances_container_instance.consumer.id}', target.function.id = '${oci_functions_function.verify.id}'}",
-    "Allow dynamic-group eventlog-ci to read secret-bundles in compartment id ${var.compartment_ocid} where all {request.principal.id = '${oci_container_instances_container_instance.consumer.id}', target.secret.id = '${var.consumer_secret_id}'}"
-  ]
+  statements = flatten([for instance in oci_container_instances_container_instance.consumer : [
+    "Allow dynamic-group eventlog-ci to use fn-invocation in compartment id ${var.compartment_ocid} where all {request.principal.id = '${instance.id}', target.function.id = '${oci_functions_function.verify.id}'}",
+    "Allow dynamic-group eventlog-ci to read secret-bundles in compartment id ${var.compartment_ocid} where all {request.principal.id = '${instance.id}', target.secret.id = '${var.consumer_secret_id}'}"
+  ]])
 }
 
 output "function_id" { value = oci_functions_function.verify.id }

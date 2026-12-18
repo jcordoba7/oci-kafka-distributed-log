@@ -200,10 +200,16 @@ resource "oci_managed_kafka_kafka_cluster" "demo" {
   }
 }
 
+moved {
+  from = oci_container_instances_container_instance.consumer
+  to   = oci_container_instances_container_instance.consumer[0]
+}
+
 resource "oci_container_instances_container_instance" "consumer" {
+  count                    = var.consumer_count
   compartment_id           = var.compartment_ocid
   availability_domain      = local.ad
-  display_name             = "eventlog-consumer"
+  display_name             = count.index == 0 ? "eventlog-consumer" : "eventlog-consumer-${count.index + 1}"
   shape                    = "CI.Standard.E4.Flex"
   container_restart_policy = "ALWAYS"
   shape_config {
@@ -238,4 +244,5 @@ resource "oci_container_instances_container_instance" "consumer" {
 output "producer_ip" { value = oci_core_instance.producer.public_ip }
 output "kafka_endpoints" { value = oci_managed_kafka_kafka_cluster.demo.kafka_bootstrap_urls }
 output "subnets" { value = { for k, v in oci_core_subnet.net : k => v.id } }
-output "consumer_id" { value = oci_container_instances_container_instance.consumer.id }
+output "consumer_id" { value = oci_container_instances_container_instance.consumer[0].id }
+output "consumer_ids" { value = oci_container_instances_container_instance.consumer[*].id }

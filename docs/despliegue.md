@@ -44,9 +44,15 @@ Empaqueta el contenido de `terraform/` con los archivos en la raíz del ZIP. Tam
 (cd terraform && zip ../stack.zip *.tf schema.yaml)
 ```
 
-Configura `compartment_ocid`, `region`, `ocir_host`, `consumer_secret_id`, `ssh_public_key` y un `bucket_name` disponible. El formulario permite dimensionar VM, brokers y consumidor. Ejecuta Plan, revisa los recursos y aplica el plan en un entorno nuevo.
+Configura `compartment_ocid`, `region`, `ocir_host`, `consumer_secret_id`, `ssh_public_key` y un `bucket_name` disponible. El formulario permite dimensionar VM, brokers y cada consumidor. Ejecuta Plan, revisa los recursos y aplica el plan en un entorno nuevo.
 
-Terraform aprovisiona VCN, cuatro subredes, gateways, VM, clúster Kafka, Container Instance, aplicación y función, Logging, bucket versionado y políticas para la integración. Los permisos de la función se limitan a escribir bajo `facturas/`. El consumidor usa Resource Principal para leer su secreto e invocar la función. Las políticas vinculadas al OCID pueden tardar en propagarse. El consumidor reintentará hasta completar el siguiente paso.
+Terraform aprovisiona VCN, cuatro subredes, gateways, VM, clúster Kafka, instancias consumidoras, aplicación y función, Logging, bucket versionado y políticas para la integración. Los permisos de la función se limitan a escribir bajo `facturas/`. El consumidor usa Resource Principal para leer su secreto e invocar la función. Las políticas vinculadas al OCID pueden tardar en propagarse. El consumidor reintentará hasta completar el siguiente paso.
+
+### Tamaño del grupo y actualización
+
+Elige `consumer_count` entre 1 y 3. Con los valores predeterminados se aprovisionan 3 instancias de 1 OCPU y 8 GB cada una (3 OCPU y 24 GB en total). Cada una recibe permisos específicos sobre la función y el secreto. El output `consumer_ids` contiene todos los OCID y `consumer_id` conserva el de la primera instancia.
+
+Si actualizas desde la versión de un consumidor, conserva los valores anteriores de `ci_ram_gb` y `ci_ocpus` para evitar redimensionar la primera instancia. El bloque `moved` traslada su dirección a `consumer[0]`. Al pasar de una a tres con los demás parámetros sin cambios, revisa que el Plan agregue dos instancias, actualice la política y conserve el clúster y la primera instancia. Si solo cambias el número de consumidores, omite la reconfiguración de credenciales de Kafka del paso 4.
 
 La VM no admite SSH entrante por defecto. Usa acceso administrativo autorizado o una estación con acceso privado al bootstrap. No abras el puerto 22 a Internet. Si un Apply falla por tiempo de espera, comprueba el Work Request y el estado real antes de autorizar cualquier reemplazo.
 
@@ -76,6 +82,8 @@ python test/publicar.py test/evento.json
 El primer script recibe las credenciales administrativas y las contraseñas de Vault por terminal. Crea el tópico si falta, configura SCRAM-SHA-512 y otorga WRITE al productor y READ al consumidor sobre el tópico y su grupo. Volver a ejecutarlo actualiza las credenciales de esos usuarios. El segundo script solo necesita la contraseña del productor. No hay sincronización automática de las rotaciones entre Kafka y Vault.
 
 ## 5. Validar y retirar
+
+Revisa el último registro `assigned` de cada contenedor una vez estabilizado el grupo. Con tres consumidores debe aparecer una partición distinta en cada instancia. El conjunto debe cubrir 0, 1 y 2. Para probar el paralelismo publica eventos con diferentes claves y títulos, y busca cada clave en la instancia que recibió su partición.
 
 1. Anota partición, offset y SHA-256 que devuelve el productor.
 2. En los logs del contenedor busca la misma clave, `function_verified` y el siguiente offset confirmado.

@@ -27,6 +27,8 @@ def wait(futures):
 meta = admin.list_topics(timeout=30)
 if topic not in meta.topics:
     wait(admin.create_topics([NewTopic(topic, 3, 1, config={"retention.ms": "86400000"})]))
+elif len(meta.topics[topic].partitions) != 3:
+    raise SystemExit("events.v1 debe tener 3 particiones. Revisa el tópico antes de configurar credenciales.")
 users = ["eventlog-producer", "eventlog-consumer"]
 passwords = [getpass(f"Contraseña guardada en Vault para {u}: ") for u in users]
 if not all(passwords) or passwords[0] == passwords[1]:

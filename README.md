@@ -1,17 +1,26 @@
 # Registro distribuido de eventos con Kafka en OCI
 
-Un productor publica JSON en `events.v1`. Un consumidor Python en OCI Container Instances lee cada evento e invoca una función que archiva los bytes originales en un bucket privado con versionado. Este ejemplo usa facturas sintéticas y permite seguir un evento desde la partición de Kafka hasta la versión del objeto.
+Un productor publica JSON en `events.v1`. Tres consumidores Python comparten las tres particiones del tópico. Cada uno se ejecuta en una OCI Container Instance e invoca una función que archiva los bytes originales en un bucket privado con versionado. Este ejemplo usa facturas sintéticas y permite seguir un evento desde la partición de Kafka hasta la versión del objeto.
 
 ```mermaid
 flowchart LR
     P[Productor Python] -->|Id + JSON| K[Kafka en OCI]
-    K -->|events.v1| C[Container Instance]
-    V[Vault] -->|SCRAM| C
-    C -->|Invocación síncrona| F[OCI Functions]
+    subgraph G [eventlog-consumer-group]
+        C1[Container Instance 1]
+        C2[Container Instance 2]
+        C3[Container Instance 3]
+    end
+    K -->|P0| C1
+    K -->|P1| C2
+    K -->|P2| C3
+    V[Vault] -. SCRAM .-> G
+    C1 --> F[OCI Functions]
+    C2 --> F
+    C3 --> F
     F -->|PutObject| B[Object Storage]
     F --> L[OCI Logging]
-    F -. SHA-256 .-> C
-    C -. Commit .-> K
+    F -. SHA-256 .-> G
+    G -. Commit .-> K
 ```
 
 **[Descargar Terraform para OCI Resource Manager (ZIP)](https://github.com/jcordoba7/oci-kafka-distributed-log/raw/refs/heads/main/docs/terraform.zip)**
@@ -19,6 +28,12 @@ flowchart LR
 ![Flujo del evento en Bogotá desde la VM productora hasta Object Storage mediante Kafka, Container Instances y OCI Functions](docs/arquitectura.jpg)
 
 **[Guía de despliegue](docs/despliegue.md)** · [Terraform](terraform/) · [Consumidor](consumer/consumer.py) · [Función](function/func.py) · [Evento sintético](test/evento.json)
+
+## Procesamiento en paralelo
+
+La asignación del diagrama es un ejemplo. Kafka distribuye P0, P1 y P2 entre los miembros activos del grupo y puede reasignarlas si alguno se detiene. Cada consumidor espera la respuesta de la función y verifica el comprobante antes de confirmar el offset de un evento válido.
+
+Terraform crea tres instancias por defecto, con 1 OCPU y 8 GB de RAM cada una. Puedes ajustar `consumer_count` entre 1 y 3. El [script de configuración de Kafka](test/configurar_kafka.py) crea el tópico con tres particiones. OCI Functions trabaja bajo demanda, sin Provisioned Concurrency.
 
 ## Qué demuestra
 

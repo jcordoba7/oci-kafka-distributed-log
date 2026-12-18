@@ -74,8 +74,18 @@ variable "broker_disk_gb" {
   }
 }
 
+variable "consumer_count" {
+  description = "Número de instancias del grupo de consumo"
+  type        = number
+  default     = 3
+  validation {
+    condition     = contains([1, 2, 3], var.consumer_count)
+    error_message = "Selecciona entre 1 y 3 consumidores para las tres particiones de events.v1."
+  }
+}
+
 variable "ci_ocpus" {
-  description = "OCPU del consumidor"
+  description = "OCPU por instancia"
   type        = number
   default     = 1
   validation {
@@ -85,9 +95,9 @@ variable "ci_ocpus" {
 }
 
 variable "ci_ram_gb" {
-  description = "RAM del consumidor (GB)"
+  description = "RAM por instancia (GB)"
   type        = number
-  default     = 4
+  default     = 8
   validation {
     condition     = floor(var.ci_ram_gb) == var.ci_ram_gb && var.ci_ram_gb >= 1 && var.ci_ram_gb <= 128
     error_message = "Introduce un entero entre 1 y 128."
